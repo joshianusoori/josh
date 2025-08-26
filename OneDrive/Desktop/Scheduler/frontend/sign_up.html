@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f8f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 900px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .signup-form {
+            padding: 40px;
+            width: 50%;
+        }
+        
+        .illustration {
+            width: 50%;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .login-link {
+            display: block;
+            margin-bottom: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .login-link a {
+            color: #8a2be2;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-field:focus {
+            border-color: #8a2be2;
+            outline: none;
+        }
+        
+        .signup-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #8a2be2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .signup-btn:hover {
+            background-color: #7525c9;
+        }
+        
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="signup-form">
+            <h1>Sign Up</h1>
+            <p class="login-link">Already have an account? <a href="login.html">Login</a></p>
+
+            
+            <form id="signupForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="input-field" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" class="input-field" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+                    <input type="password" id="confirm_password" class="input-field" required>
+                </div>
+                <button type="submit" class="signup-btn">CREATE ACCOUNT</button>
+                <p id="errorMessage" class="error-message"></p>
+            </form>
+        </div>
+
+        <script>
+            document.getElementById("signupForm").addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+                const confirmPassword = document.getElementById("confirm_password").value;
+                const errorMessage = document.getElementById("errorMessage");
+
+                if (!email || !password || !confirmPassword) {
+                    errorMessage.textContent = "Error: All fields are required!";
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    errorMessage.textContent = "Error: Passwords do not match!";
+                    return;
+                }
+
+                try {
+                    const response = await fetch("http://127.0.0.1:8000/register", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            user_email: email,
+                            password: password,
+                            confirm_password: confirmPassword
+                        })
+                    });
+                    const result = await response.json();
+                    if (response.ok) {
+                        alert(result.message || "Signup successful!");
+                        window.location.href = "login.html";
+                    } else {
+                        errorMessage.textContent = "Error: " + (result.detail || "Something went wrong");
+                    }
+                } catch (error) {
+                    errorMessage.textContent = "Error during signup: " + error.message;
+                }
+            });
+        </script>
+        
+        <div class="illustration">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrvEdrPNOejNx9umYn_ew4M-jxskHgOy2HHA&usqp=CAU" style="width: 100%; height: 100%">
+        </div>
+    </div>
+</body>
+</html>

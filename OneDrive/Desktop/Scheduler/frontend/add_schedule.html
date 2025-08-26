@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Schedule</title>
+    <!-- Include Font Awesome CDN for the calendar icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Include Flatpickr CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(120deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 700px;
+        }
+        h2 {
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .nav-button {
+            background: linear-gradient(90deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            text-align: center;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 3px 10px rgba(42, 82, 152, 0.3);
+        }
+        .nav-button:hover {
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            transform: translateY(-2px);
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        label {
+            color: #2a5298;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        input[type="text"],
+        input[type="email"],
+        input[type="number"] {
+            padding: 12px;
+            border: 1px solid #dcdcdc;
+            border-radius: 6px;
+            background: #f8f9fa;
+            font-size: 14px;
+            color: #333;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus {
+            border-color: #2a5298;
+            box-shadow: 0 0 8px rgba(42, 82, 152, 0.3);
+            outline: none;
+        }
+        /* Style for date input with calendar icon */
+        .date-input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .date-input-container input {
+            width: 100%;
+            padding-right: 40px; /* Space for the icon */
+        }
+        .date-input-container .calendar-icon {
+            position: absolute;
+            right: 12px;
+            color: #2a5298;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .error {
+            color: #dc3545;
+            font-size: 12px;
+            margin-top: 2px;
+            display: none;
+        }
+        .topics-list {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 10px 0;
+        }
+        .topics-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        .remove-topic {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .remove-topic:hover {
+            background: #c82333;
+        }
+        .add-topic-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .add-topic-btn:hover {
+            background: #218838;
+        }
+        button[type="submit"] {
+            background: linear-gradient(90deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            box-shadow: 0 3px 10px rgba(42, 82, 152, 0.3);
+            position: relative;
+        }
+        button[type="submit"]:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #ffffff;
+            border-top: 3px solid transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .note {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            background: #f1f3f5;
+            padding: 6px;
+            border-radius: 4px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            h2 {
+                font-size: 24px;
+            }
+            .nav-buttons {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .nav-button {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+            input[type="text"],
+            input[type="email"],
+            input[type="number"] {
+                padding: 10px;
+                font-size: 13px;
+            }
+            button[type="submit"] {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Add New Schedule</h2>
+        <div class="nav-buttons">
+            <a href="home.html" class="nav-button">Back to Home</a>
+            <a href="dashboard.html" class="nav-button">View Schedules</a>
+        </div>
+        <form id="scheduleForm">
+            <label for="userEmail">User Email</label>
+            <input type="email" id="userEmail" placeholder="your.email@example.com" required>
+            <div class="error" id="userEmailError">Invalid email format</div>
+
+            <label for="name">Schedule Name</label>
+            <input type="text" id="name" placeholder="e.g., Week 1 Study Plan" required>
+
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" placeholder="e.g., Mathematics" required>
+
+            <label for="newTopic">Topics</label>
+            <div style="display: flex; gap: 10px;">
+                <input type="text" id="newTopic" placeholder="e.g., Algebra">
+                <button type="button" class="add-topic-btn">Add Topic</button>
+            </div>
+            <ul class="topics-list" id="topicsList"></ul>
+            <div class="note">Add topics one by one. Priority defaults to 1, duration to 50 minutes.</div>
+
+            <label for="startDate">Start Date</label>
+            <div class="date-input-container">
+                <input type="text" id="startDate" placeholder="DD-MM-YYYY (e.g., 20-03-2025)" required>
+                <i class="fas fa-calendar calendar-icon start-date-icon"></i>
+            </div>
+            <div class="error" id="startDateError">Use DD-MM-YYYY format</div>
+
+            <label for="endDate">End Date</label>
+            <div class="date-input-container">
+                <input type="text" id="endDate" placeholder="DD-MM-YYYY (e.g., 25-03-2025)" required>
+                <i class="fas fa-calendar calendar-icon end-date-icon"></i>
+            </div>
+            <div class="error" id="endDateError">Use DD-MM-YYYY format</div>
+
+            <label for="focusPeriod">Focus Period (minutes)</label>
+            <input type="number" id="focusPeriod" value="50" min="1" required>
+
+            <label for="shortBreak">Short Break (minutes)</label>
+            <input type="number" id="shortBreak" value="10" min="1" required>
+
+            <label for="longBreak">Long Break (minutes)</label>
+            <input type="number" id="longBreak" value="30" min="1" required>
+
+            <label for="lunchTime">Lunch Time (HH:MM)</label>
+            <input type="text" id="lunchTime" value="13:00" placeholder="e.g., 13:00" required>
+            <div class="error" id="lunchTimeError">Use HH:MM format</div>
+
+            <label for="lunchDuration">Lunch Duration (minutes)</label>
+            <input type="number" id="lunchDuration" value="60" min="1" required>
+
+            <label for="dinnerTime">Dinner Time (HH:MM)</label>
+            <input type="text" id="dinnerTime" value="20:00" placeholder="e.g., 20:00" required>
+            <div class="error" id="dinnerTimeError">Use HH:MM format</div>
+
+            <label for="dinnerDuration">Dinner Duration (minutes)</label>
+            <input type="number" id="dinnerDuration" value="60" min="1" required>
+
+            <label for="sleepTime">Sleep Time (HH:MM)</label>
+            <input type="text" id="sleepTime" value="22:00" placeholder="e.g., 22:00" required>
+            <div class="error" id="sleepTimeError">Use HH:MM format</div>
+
+            <label for="sleepDuration">Sleep Duration (minutes)</label>
+            <input type="number" id="sleepDuration" value="540" min="1" required>
+
+            <label for="startTimeDaily">Daily Start Time (HH:MM)</label>
+            <input type="text" id="startTimeDaily" value="09:00" placeholder="e.g., 09:00" required>
+            <div class="error" id="startTimeDailyError">Use HH:MM format</div>
+
+            <button type="submit">Add Schedule <span class="spinner"></span></button>
+        </form>
+    </div>
+
+    <!-- Include Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        const topics = [];
+        const topicsList = document.getElementById("topicsList");
+        const newTopicInput = document.getElementById("newTopic");
+        const addTopicBtn = document.querySelector(".add-topic-btn");
+        const submitBtn = document.querySelector("button[type='submit']");
+        const spinner = submitBtn.querySelector(".spinner");
+
+        // Initialize Flatpickr for startDate
+        const startDatePicker = flatpickr("#startDate", {
+            dateFormat: "d-m-Y",
+            altInput: true,
+            altFormat: "d-m-Y",
+            enableTime: false,
+            allowInput: true,
+            clickOpens: false // Prevent default click on input from opening the picker
+        });
+
+        // Initialize Flatpickr for endDate
+        const endDatePicker = flatpickr("#endDate", {
+            dateFormat: "d-m-Y",
+            altInput: true,
+            altFormat: "d-m-Y",
+            enableTime: false,
+            allowInput: true,
+            clickOpens: false // Prevent default click on input from opening the picker
+        });
+
+        // Open date picker when clicking the calendar icon
+        document.querySelector(".start-date-icon").addEventListener("click", () => {
+            startDatePicker.open();
+        });
+
+        document.querySelector(".end-date-icon").addEventListener("click", () => {
+            endDatePicker.open();
+        });
+
+        // Add Topic
+        addTopicBtn.addEventListener("click", () => {
+            const topic = newTopicInput.value.trim();
+            if (topic) {
+                topics.push({ name: topic, priority: 1, duration: 50 });
+                const li = document.createElement("li");
+                li.innerHTML = `${topic} <button class="remove-topic">Remove</button>`;
+                topicsList.appendChild(li);
+                newTopicInput.value = "";
+            }
+        });
+
+        // Remove Topic
+        topicsList.addEventListener("click", (e) => {
+            if (e.target.classList.contains("remove-topic")) {
+                const li = e.target.parentElement;
+                const topicName = li.textContent.replace("Remove", "").trim();
+                const index = topics.findIndex(t => t.name === topicName);
+                if (index !== -1) topics.splice(index, 1);
+                li.remove();
+            }
+        });
+
+        // Real-Time Validation
+        const validations = [
+            { id: "userEmail", regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, errorId: "userEmailError" },
+            { id: "startDate", regex: /^\d{2}-\d{2}-\d{4}$/, errorId: "startDateError" },
+            { id: "endDate", regex: /^\d{2}-\d{2}-\d{4}$/, errorId: "endDateError" },
+            { id: "lunchTime", regex: /^\d{2}:\d{2}$/, errorId: "lunchTimeError" },
+            { id: "dinnerTime", regex: /^\d{2}:\d{2}$/, errorId: "dinnerTimeError" },
+            { id: "sleepTime", regex: /^\d{2}:\d{2}$/, errorId: "sleepTimeError" },
+            { id: "startTimeDaily", regex: /^\d{2}:\d{2}$/, errorId: "startTimeDailyError" }
+        ];
+
+        validations.forEach(({ id, regex, errorId }) => {
+            const input = document.getElementById(id);
+            const error = document.getElementById(errorId);
+            input.addEventListener("input", () => {
+                error.style.display = input.value && !regex.test(input.value) ? "block" : "none";
+            });
+        });
+
+        // Form Submission
+        document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (topics.length === 0) {
+                alert("Error: Please add at least one topic.");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            spinner.style.display = "inline-block";
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/schedule", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({
+                        user_email: document.getElementById("userEmail").value,
+                        name: document.getElementById("name").value,
+                        subject: document.getElementById("subject").value,
+                        topics: topics,
+                        start_date: document.getElementById("startDate").value,
+                        end_date: document.getElementById("endDate").value,
+                        focus_period: parseInt(document.getElementById("focusPeriod").value),
+                        short_break: parseInt(document.getElementById("shortBreak").value),
+                        long_break: parseInt(document.getElementById("longBreak").value),
+                        lunch_time: document.getElementById("lunchTime").value,
+                        lunch_duration: parseInt(document.getElementById("lunchDuration").value),
+                        dinner_time: document.getElementById("dinnerTime").value,
+                        dinner_duration: parseInt(document.getElementById("dinnerDuration").value),
+                        sleep_time: document.getElementById("sleepTime").value,
+                        sleep_duration: parseInt(document.getElementById("sleepDuration").value),
+                        start_time_daily: document.getElementById("startTimeDaily").value
+                    })
+                });
+
+                const result = await response.json();
+                if (!response.ok) {
+                    throw new Error(result.detail || "Failed to create schedule");
+                }
+                alert(result.message);
+                window.location.href = "dashboard.html";
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            } finally {
+                submitBtn.disabled = false;
+                spinner.style.display = "none";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Login Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f8f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            display: flex;
+            max-width: 900px;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .login-form {
+            padding: 40px;
+            width: 50%;
+        }
+        
+        .illustration {
+            width: 50%;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .signup-link {
+            display: block;
+            margin-bottom: 30px;
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .signup-link a {
+            color: #8a2be2;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-field:focus {
+            border-color: #8a2be2;
+            outline: none;
+        }
+        
+        .password-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .forgot-password {
+            color: #8a2be2;
+            font-size: 12px;
+            text-decoration: none;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .checkbox-container input {
+            margin-right: 8px;
+        }
+        
+        .checkbox-container label {
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #8a2be2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .login-btn:hover {
+            background-color: #7525c9;
+        }
+        
+        .error-message {
+            color: red;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="login-form">
+            <h1>Login</h1>
+            <p class="signup-link">Doesn't have an account yet?  
+                <a href="sign_up.html">Sign Up</a>  
+            </p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" class="input-field" placeholder="you@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <div class="password-row">
+                        <label for="password">Password</label>
+                    </div>
+                    <input type="password" id="password" class="input-field" placeholder="Enter 6 characters or more" required>
+                </div>
+                
+                <button type="submit" class="login-btn">LOGIN</button>
+                <p id="errorMessage" class="error-message"></p>
+            </form>
+        </div>
+
+        <script>
+            document.getElementById("loginForm").addEventListener("submit", async function(event) {
+                event.preventDefault();
+
+                const email = document.getElementById("email").value;
+                const password = document.getElementById("password").value;
+                const errorMessage = document.getElementById("errorMessage");
+
+                try {
+                    const response = await fetch("http://127.0.0.1:8000/login", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ user_email: email, password: password })
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        localStorage.setItem("user_email", email);
+                        alert(result.message);
+                        window.location.href = "home.html";
+                    } else {
+                        const errorText = Array.isArray(result.detail)
+                            ? result.detail.map(e => e.msg).join(", ")
+                            : result.detail;
+                        errorMessage.textContent = "Error: " + errorText;
+                    }
+                } catch (error) {
+                    errorMessage.textContent = "Error during login: " + error.message;
+                }
+            });
+        </script>
+        
+        <div class="illustration">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTzecX5CqR1jf4ARD2bLWE9tPnnJbmCC8_dBQ&usqp=CAU" style="width: 100%; height: 100%">
+        </div>
+    </div>
+</body>
+</html>
